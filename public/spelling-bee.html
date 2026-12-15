@@ -16,6 +16,10 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;min-height:44px;padding:0 18px}
 button:focus-visible,input:focus-visible{outline:3px dashed var(--b);outline-offset:3px}
 .hd{border:3px solid var(--ink);border-radius:255px 15px 225px 15px/15px 225px 15px 255px}
+[hidden]{display:none!important}
+.wm{position:fixed;right:14px;bottom:6px;z-index:5;font-size:15px;color:var(--soft);text-decoration:none;background:var(--card);padding:2px 12px;border:2px dashed var(--soft);border-radius:12px 8px 14px 9px;opacity:.9}
+.wm b{font-family:"Cabin Sketch",cursive;color:var(--r);font-size:17px}
+.wm:hover{opacity:1;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -155,6 +159,7 @@ main{max-width:780px;margin:0 auto;padding:10px 16px 36px 52px}
   </section>
 </main>
 
+<a class="wm" href="https://seladevs.my" target="_blank" rel="noopener">Made by <b>SelaDevs</b></a>
 <script>
 {
 const PI=Math.PI,LA=-2.356,rd=v=>Math.round(v*10)/10;
