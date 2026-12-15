@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spelling bee game</title>
+<meta name="claude:search" content="A crayon-themed spelling bee flashcard game with three levels: intermediate, hard and extreme, 20 words each. Each card has buttons to hear the word and sentence read aloud, a short meaning and a real-life example sentence with the word blanked out, with buttons to show or hide a low-poly crayon-textured illustration and to show or hide the exact spelling letter by letter. Notebook-paper background, crayon-shaped buttons and hand-drawn borders, like a classroom quiz presenter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@700&family=Gochi+Hand&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fdfaf1,#22252b);--line:light-dark(#c9dcf0,#343a44);--card:light-dark(#fffefa,#2c3038);--ink:light-dark(#2b2b33,#f3efe4);--soft:light-dark(#6d6a78,#b9b4a6);--r:#e63946;--o:#f4a261;--y:#ffc93c;--g:#43aa8b;--b:#3a86ff;--p:#8e5cd9;--ok:#2f9e5b;--bad:#e63946}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.4 "Patrick Hand",system-ui,sans-serif;overflow-x:clip;min-height:100vh;background-image:linear-gradient(90deg,transparent 38px,light-dark(#f3b4b4,#5a3a3e) 38px,light-dark(#f3b4b4,#5a3a3e) 40px,transparent 40px),repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;padding:0 18px}
+button:focus-visible,input:focus-visible{outline:3px dashed var(--b);outline-offset:3px}
+.hd{border:3px solid var(--ink);border-radius:255px 15px 225px 15px/15px 225px 15px 255px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="cr" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="8" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.9" result="ga"/>
+    <feComposite in="d" in2="ga" operator="in"/>
+  </filter>
+</svg>
+
+<style>
+header{max-width:780px;margin:0 auto;padding:18px 16px 6px 52px;display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;justify-content:space-between}
+h1{font:700 clamp(34px,8vw,52px)/1.05 "Cabin Sketch",cursive;margin:0}
+h1 span:nth-child(5n+1){color:var(--r)}h1 span:nth-child(5n+2){color:var(--o)}h1 span:nth-child(5n+3){color:var(--g)}h1 span:nth-child(5n+4){color:var(--b)}h1 span:nth-child(5n){color:var(--p)}
+.lv{display:flex;gap:8px;flex-wrap:wrap}
+.lv button{--c:var(--g);background:linear-gradient(90deg,var(--c) 0 14px,light-dark(#ffffffaa,#0003) 14px 17px,var(--c) 17px calc(100% - 34px),light-dark(#ffffffaa,#0003) calc(100% - 34px) calc(100% - 31px),var(--c) 0);color:#fff;font-size:19px;padding:0 40px 0 24px;clip-path:polygon(0 8%,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,0 92%);opacity:.55;transition:transform .15s,opacity .15s;text-shadow:0 1px 0 #0004}
+.lv button:nth-child(2){--c:var(--b)}.lv button:nth-child(3){--c:var(--r)}
+.lv button[aria-pressed=true]{opacity:1;transform:translateY(-3px) rotate(-2deg)}
+</style>
+<header>
+  <h1 aria-label="Spelling Bee"><span>S</span><span>p</span><span>e</span><span>l</span><span>l</span><span>i</span><span>n</span><span>g</span> <span>B</span><span>e</span><span>e</span></h1>
+  <button class="cbox" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 60 26" aria-hidden="true"><g filter="url(#cr)"><path d="M4 26V8l4-8 4 8v18z" fill="#e63946"/><path d="M15 26V6l4-6 4 6v20z" fill="#f4a261"/><path d="M26 26V8l4-8 4 8v18z" fill="#43aa8b"/><path d="M37 26V5l4-5 4 5v21z" fill="#3a86ff"/><path d="M48 26V8l4-8 4 8v18z" fill="#8e5cd9"/></g></svg><span>Word list</span></button>
+  <div class="lv" role="group" aria-label="Level">
+    <button id="l0" aria-pressed="true">Intermediate</button>
+    <button id="l1" aria-pressed="false">Hard</button>
+    <button id="l2" aria-pressed="false">Extreme</button>
+  </div>
+</header>
+
+<style>
+main{max-width:780px;margin:0 auto;padding:10px 16px 36px 52px}
+.card{background:var(--card);padding:16px 18px 22px;text-align:center;box-shadow:6px 7px 0 light-dark(#ffc93c,#8e5cd9)}
+.top{display:flex;justify-content:space-between;color:var(--soft);font-size:18px}
+.pw{position:relative;width:min(300px,72vw);aspect-ratio:1;margin:0 auto}
+.pic{width:100%;height:100%;display:block;transition:opacity .25s}
+.cover{position:absolute;inset:8%;display:grid;place-items:center;font:700 96px/1 "Cabin Sketch",cursive;color:var(--soft);border-style:dashed;transition:opacity .25s}
+.pw.on .cover{opacity:0;pointer-events:none}.pw:not(.on) .pic{opacity:0}
+.mean{font-size:21px;margin:2px auto 12px;max-width:32ch}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.row button{font-size:20px;background:transparent}
+.row .say{background:var(--y);color:#2b2b33}
+.word{min-height:60px;margin:18px 0 4px;display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.word span{display:grid;place-items:center;width:clamp(24px,7vw,40px);height:clamp(34px,9vw,50px);border-radius:8px 12px 7px 11px;color:#fff;font:clamp(20px,5.5vw,32px)/1 "Gochi Hand",cursive;animation:pop .3s both;text-shadow:0 1px 0 #0003}
+.word span:nth-child(6n+1){background:var(--r);rotate:-3deg}.word span:nth-child(6n+2){background:var(--o);rotate:2deg}.word span:nth-child(6n+3){background:var(--g);rotate:-1deg}.word span:nth-child(6n+4){background:var(--b);rotate:3deg}.word span:nth-child(6n+5){background:var(--p);rotate:-2deg}.word span:nth-child(6n){background:#e7a400;rotate:1deg}
+.word.hid span{background:transparent!important;border:2.5px dashed var(--soft);color:transparent;animation:none;text-shadow:none}
+@keyframes pop{from{transform:scale(.3) rotate(-20deg);opacity:0}}
+.big{font:clamp(26px,7vw,42px)/1.1 "Gochi Hand",cursive;overflow-wrap:anywhere;margin:2px 0;min-height:1.1em}
+.try{display:flex;gap:8px;margin-top:12px}
+.try input{flex:1;font-size:21px;min-height:48px;border:0;border-bottom:3px dashed var(--ink);background:transparent;padding:0 8px}
+.try button{background:var(--g);color:#fff;font-size:20px}
+.msg{min-height:28px;font-size:21px;margin-top:6px}
+.nav{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+.nav button{background:var(--card);flex:1;font-size:20px}
+.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.dots i{width:12px;height:12px;border-radius:50% 40% 55% 45%;border:2px solid var(--soft)}
+.dots i.on{border-color:var(--ink);background:var(--y);transform:scale(1.25)}
+.dots i.ok{background:var(--ok);border-color:var(--ok)}.dots i.no{background:var(--bad);border-color:var(--bad)}
+.top{align-items:center;gap:10px}
+.cbox{display:flex;align-items:flex-end;gap:8px;background:light-dark(#ffd84d,#e0b21f);color:#2b2b33;font-size:20px;padding:0 16px 6px;min-height:52px;border:3px solid #2b2b33;border-radius:6px 6px 14px 16px;position:relative;margin-top:14px;transition:transform .15s}
+.cbox svg{width:84px;height:36px;position:absolute;left:50%;translate:-50% 0;top:-30px}
+.cbox{align-items:center;justify-content:center;padding:0 22px}
+.cbox:hover{transform:rotate(-2deg)}
+.scrim{position:fixed;inset:0;background:#0006;z-index:8;display:none}
+.side{position:fixed;z-index:9;left:50%;top:50%;translate:-50% -50%;width:min(980px,calc(100vw - 24px));max-height:calc(100vh - 32px);background:var(--card);padding:14px 16px 18px;display:none;flex-direction:column;box-shadow:7px 8px 0 var(--y)}
+.side.open{display:flex}.scrim.open{display:block}
+.sh{display:flex;justify-content:space-between;align-items:center;font:700 28px/1.1 "Cabin Sketch",cursive;padding:0 4px 12px}
+#list{list-style:none;margin:0;padding:4px 2px;overflow:auto;flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 14px}
+#list button{--c:var(--r);width:100%;min-height:46px;padding:0 34px 0 20px;text-align:start;color:#fff;font-size:19px;display:flex;align-items:center;gap:6px;text-shadow:0 1px 0 #0004;background:linear-gradient(90deg,var(--c) 0 10px,#ffffff88 10px 13px,var(--c) 13px calc(100% - 30px),#ffffff88 calc(100% - 30px) calc(100% - 27px),var(--c) 0);clip-path:polygon(0 6%,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 94%);transition:transform .12s;overflow-wrap:anywhere;line-height:1.15}
+#list li:nth-child(6n+2) button{--c:var(--o)}#list li:nth-child(6n+3) button{--c:var(--g)}#list li:nth-child(6n+4) button{--c:var(--b)}#list li:nth-child(6n+5) button{--c:var(--p)}#list li:nth-child(6n) button{--c:#d99a00}
+#list button:hover{transform:translateX(4px)}
+#list button:not(.cur){opacity:.82}
+#list button.cur{transform:translateX(8px) rotate(-1.5deg);font-weight:700}
+#list button.cur b::before{content:'★ '}
+#list button b{font-weight:400;opacity:.85;white-space:nowrap;flex:none}
+.x{background:transparent;font-size:24px;padding:0 10px}
+.info{display:flex;flex-direction:column;justify-content:center}
+.snd{margin-bottom:10px}
+.snd button{background:light-dark(#dcebff,#21406e);font-size:19px}
+.vrow{display:flex;align-items:center;gap:6px;font-size:17px;color:var(--soft)}
+.vrow select{font:inherit;font-size:16px;max-width:190px;min-height:40px;border:2px dashed var(--soft);border-radius:10px;background:var(--card);color:var(--ink);padding:0 6px}
+.snd button.on{background:var(--b);color:#fff}
+.ex{font-size:20px;margin:-4px auto 16px;max-width:36ch;color:var(--soft);font-style:italic}
+.ex b{font-style:normal;color:var(--ink);font-weight:400;text-decoration:underline wavy var(--o) 2px;text-underline-offset:4px}
+.ex u{text-decoration:none;letter-spacing:2px;color:var(--ink)}
+.ex mark{background:var(--y);color:#2b2b33;padding:0 4px;border-radius:6px 9px 5px 8px;font-style:normal}
+@media(min-width:900px){
+ html,body{height:100%}
+ body{display:flex;flex-direction:column;overflow:hidden}
+ header{max-width:1280px;width:100%;padding:14px 24px 8px 60px}
+ main{flex:1;min-height:0;width:100%;max-width:1280px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:24px;padding:8px 24px 26px 60px}
+ .card{display:flex;flex-direction:column;min-height:0;padding:16px 28px 18px}
+ .stage{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:32px}
+ .pw{width:min(52vh,34vw)}
+ .mean{font-size:26px;margin:0 0 10px;max-width:none}
+ .ex{margin:0 0 18px;font-size:21px;max-width:none}
+ .info{text-align:start}
+ .row{justify-content:flex-start}
+ .word{justify-content:flex-start;margin-top:22px}
+ .big{text-align:start}
+ .nav{margin-top:12px}
+}
+</style>
+<main>
+  <div class="scrim" id="scrim"></div>
+  <nav class="side hd" id="side" aria-label="All words" role="dialog">
+    <div class="sh"><span id="sidet">Intermediate words</span><button class="x" id="close" aria-label="Close list">✕</button></div>
+    <ol id="list"></ol>
+  </nav>
+  <section class="card hd">
+    <div class="top"><span id="cnt">1 / 20</span><span id="lvname">Intermediate</span></div>
+    <div class="stage">
+      <div class="pw"><svg class="pic" id="pic" viewBox="0 0 120 120" role="img" aria-label="Picture clue"></svg><div class="cover hd" id="cover">?</div></div>
+      <div class="info">
+        <p class="mean" id="mean"></p>
+        <p class="ex"><b>In real life:</b> <span id="ex"></span></p>
+        <div class="row snd" id="snd">
+          <button class="hd" id="sw">🔊 Say word</button>
+          <button class="hd" id="ss">🔊 Say sentence</button>
+          <label class="vrow" id="vrow" hidden>Voice <select id="vsel" aria-label="Voice"></select></label>
+        </div>
+        <div class="row">
+          <button class="say hd" id="pbtn">Show picture</button>
+          <button class="hd" id="rev">Show spelling</button>
+        </div>
+        <div class="word hid" id="word" aria-live="polite"></div>
+        <p class="big" id="big"></p>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="hd" id="prev">← Prev</button>
+      <button class="hd" id="next">Next →</button>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const PI=Math.PI,LA=-2.356,rd=v=>Math.round(v*10)/10;
+const sh=(h,a)=>{const n=parseInt(h.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(a>0?v+(255-v)*a:v*(1+a))));return'#'+[n>>16,n>>8&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')};
+const P=(c,s)=>{const a=(typeof s==='string'?s.trim().split(/[\s,]+/).map(Number):s),p=[];for(let i=0;i<a.length;i+=2)p.push(rd(a[i])+','+rd(a[i+1]));return`<polygon fill="${c}" stroke="${c}" stroke-width=".7" stroke-linejoin="round" points="${p.join(' ')}"/>`};
+const fan=(cx,cy,rx,ry,n,c,t=0)=>{let o='';const pt=a=>{const x=rx*Math.cos(a),y=ry*Math.sin(a);return[cx+x*Math.cos(t)-y*Math.sin(t),cy+x*Math.sin(t)+y*Math.cos(t)]};for(let i=0;i<n;i++){const a0=i*2*PI/n,a1=(i+1)*2*PI/n,m=(a0+a1)/2+t;o+=P(sh(c,.26*Math.cos(m-LA)+(i%2?.05:-.05)),[cx,cy,...pt(a0),...pt(a1)])}return o};
+const box=(x,y,w,h,c)=>P(sh(c,.12),[x,y,x+w,y,x,y+h])+P(sh(c,-.1),[x+w,y,x+w,y+h,x,y+h]);
+const ln=(x1,y1,x2,y2,w,c)=>{const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,nx=-dy/L*w/2,ny=dx/L*w/2;return P(c,[x1+nx,y1+ny,x2+nx,y2+ny,x2-nx,y2-ny,x1-nx,y1-ny])};
+const ring=(cx,cy,rx,ry,w,c,n=12,a=0,b=2*PI)=>{let o='';for(let i=0;i<n;i++){const a0=a+i*(b-a)/n,a1=a+(i+1)*(b-a)/n;o+=ln(cx+rx*Math.cos(a0),cy+ry*Math.sin(a0),cx+rx*Math.cos(a1),cy+ry*Math.sin(a1),w,sh(c,.2*Math.cos((a0+a1)/2-LA)))}return o};
+const star=(cx,cy,R,r,n,c,t=-PI/2)=>{let o='';for(let i=0;i<n;i++){const a=t+i*2*PI/n,s=PI/n,O=[cx+R*Math.cos(a),cy+R*Math.sin(a)],I1=[cx+r*Math.cos(a-s),cy+r*Math.sin(a-s)],I2=[cx+r*Math.cos(a+s),cy+r*Math.sin(a+s)];o+=P(sh(c,.15),[cx,cy,...I1,...O])+P(sh(c,-.12),[cx,cy,...O,...I2])}return o};
+const R='#e63946',O='#f4a261',Y='#ffcf33',G='#43aa8b',LG='#90be6d',B='#3a86ff',NV='#1d3557',PU='#8e5cd9',K='#3b3b45',W='#f7f4ee',BR='#9c6644',SK='#f2c29b',PK='#ff8fab',GR='#9aa0a6',SB='#a8dadc',CM='#d4a055',RH='#8d99ae',GM='#2ecc71';
+const face=c=>fan(60,62,38,38,14,c);
+
+const A={
+necessary:()=>fan(60,60,42,42,12,G)+ln(38,60,54,76,10,W)+ln(54,76,84,42,10,W),
+rhythm:()=>fan(60,84,32,10,12,sh(R,-.3))+box(28,52,64,32,R)+ln(28,60,92,76,2.5,Y)+ln(28,76,92,60,2.5,Y)+fan(60,52,32,10,12,'#efe6d4')+ln(30,18,54,46,5,BR)+fan(30,18,5,5,6,sh(BR,.3))+ln(92,20,68,46,5,BR)+fan(92,20,5,5,6,sh(BR,.3)),
+conscience:()=>ring(60,22,24,7,5,Y)+face(Y)+ln(42,62,52,62,4,K)+ln(68,62,78,62,4,K)+P(K,'46 76 74 76 67 86 53 86')+fan(38,74,6,4,6,PK)+fan(82,74,6,4,6,PK),
+embarrass:()=>face(Y)+fan(36,74,9,6,8,PK)+fan(84,74,9,6,8,PK)+fan(46,54,8,9,8,W)+fan(74,54,8,9,8,W)+fan(46,55,3.5,4,6,K)+fan(74,55,3.5,4,6,K)+ln(52,82,68,82,4,K)+ln(34,38,46,34,3,K)+ln(74,34,86,38,3,K),
+occasion:()=>ln(58,58,82,38,3,B)+ln(64,66,96,62,3,R)+ln(56,54,62,28,3,G)+P(sh(PU,.12),'18 104 40 56 54 70')+P(sh(PU,-.15),'18 104 54 70 68 84')+fan(54,70,6,20,8,Y,-.78)+box(80,24,7,7,R)+box(96,46,6,6,B)+box(66,14,6,6,G)+box(100,74,7,7,Y)+box(48,30,5,5,O)+box(86,92,6,6,PK),
+privilege:()=>P(sh(Y,.15),'22 88 60 88 60 28 40 62 20 38')+P(sh(Y,-.1),'60 88 98 88 100 38 80 62 60 28')+box(22,78,76,10,sh(Y,-.25))+fan(60,26,6,6,6,R)+fan(20,36,5,5,6,B)+fan(100,36,5,5,6,B)+fan(60,83,5,4,6,R)+fan(40,83,4,3,6,G)+fan(80,83,4,3,6,G),
+restaurant:()=>fan(60,62,38,38,14,'#cfd4da')+fan(60,62,27,27,12,W)+fan(60,62,15,13,8,O)+fan(54,58,5,4,6,G)+ln(12,50,12,104,4,GR)+ln(8,30,8,52,2.5,GR)+ln(12,30,12,52,2.5,GR)+ln(16,30,16,52,2.5,GR)+ln(7,52,17,52,3,GR)+P(GR,'104 30 112 34 112 66 108 66 108 104 104 104'),
+calendar:()=>{let o=box(24,30,72,66,W)+box(24,30,72,20,R)+ln(40,22,40,38,5,K)+ln(80,22,80,38,5,K);for(let r=0;r<3;r++)for(let c=0;c<4;c++)o+=box(30+c*16,56+r*13,12,10,r===1&&c===2?R:'#d8dde3');return o},
+definitely:()=>fan(54,64,40,40,14,R)+fan(54,64,30,30,12,W)+fan(54,64,20,20,10,R)+fan(54,64,10,10,8,W)+ln(54,64,100,18,4,BR)+P(G,'96 12 104 6 106 18')+P(sh(G,-.2),'104 22 116 18 106 14'),
+beginning:()=>{let o=ln(28,16,28,108,5,BR)+fan(28,14,5,5,6,Y);const off=c=>4*Math.sin(c*.9);for(let r=0;r<4;r++)for(let c=0;c<5;c++){const x=30+c*15,y=20+r*12;o+=P((r+c)%2?sh(W,-.05*c):sh(K,.05*c),[x,y+off(c),x+15,y+off(c+1),x+15,y+12+off(c+1),x,y+12+off(c)])}return o},
+February:()=>fan(44,50,20,20,10,R)+fan(76,50,20,20,10,R)+P(sh(R,.08),'25 56 60 100 60 56')+P(sh(R,-.15),'95 56 60 100 60 56')+fan(40,44,5,3,6,sh(R,.6),-.5)+star(96,22,9,3,4,Y)+star(20,90,6,2,4,O),
+Wednesday:()=>P(sh(Y,.4),'0 104 120 104 120 116 0 116')+[40,48,70,78].map(x=>ln(x,70,x-2,104,5,sh(CM,-.2))).join('')+ln(28,62,22,80,2.5,CM)+fan(58,66,30,15,12,CM)+fan(54,52,15,14,8,CM)+ln(80,62,92,32,9,CM)+fan(96,30,10,7,8,CM,.2)+fan(98,28,1.6,1.6,4,K),
+government:()=>{let o=box(16,94,88,10,'#cfc6b0')+box(20,88,80,6,'#ddd4bf');for(let i=0;i<5;i++)o+=box(24+i*16,50,8,38,W);return o+box(18,42,84,8,'#ddd4bf')+P(sh('#e8e1d0',.1),'14 42 60 16 60 42')+P(sh('#e8e1d0',-.12),'60 16 106 42 60 42')+fan(60,32,5,5,6,Y)},
+environment:()=>fan(60,104,52,9,12,LG)+box(54,62,12,42,BR)+fan(60,58,30,24,10,G)+fan(42,46,18,16,8,sh(G,.1))+fan(78,46,18,16,8,G)+fan(60,30,20,18,8,sh(G,.15))+fan(102,18,8,8,8,Y)+fan(84,90,4,4,6,R),
+guarantee:()=>P(sh(B,.15),'60 14 60 106 26 80 22 28')+P(sh(B,-.15),'60 14 98 28 94 80 60 106')+ln(42,60,56,74,9,W)+ln(56,74,80,46,9,W),
+lightning:()=>fan(44,40,20,16,8,GR)+fan(68,32,22,20,8,GR)+fan(86,44,18,14,8,GR)+fan(60,50,34,10,10,sh(GR,-.1))+P(Y,'62 52 44 82 58 82 48 112 80 72 64 72 76 52'),
+vacuum:()=>fan(60,60,54,54,16,NV)+star(24,30,5,1.6,4,Y)+star(96,24,4,1.4,4,Y)+star(92,96,5,1.6,4,Y)+star(28,92,3,1,4,W)+star(70,16,3,1,4,W)+ring(60,62,38,9,4,O,12,PI,2*PI)+fan(60,60,20,20,10,PU)+ring(60,62,38,9,4,O,12,0,PI),
+schedule:()=>{let o=fan(60,60,42,42,14,B)+fan(60,60,34,34,12,W);for(let i=0;i<12;i++){const a=i*PI/6;o+=ln(60+28*Math.cos(a),60+28*Math.sin(a),60+32*Math.cos(a),60+32*Math.sin(a),i%3?1.5:3,K)}return o+ln(60,60,60,36,4,K)+ln(60,60,76,68,4,R)+fan(60,60,3,3,6,K)},
+achieve:()=>ring(32,42,10,12,4,Y)+ring(88,42,10,12,4,Y)+P(sh(Y,.18),'32 24 60 24 60 72 44 64 36 50')+P(sh(Y,-.12),'60 24 88 24 84 50 76 64 60 72')+box(54,70,12,14,sh(Y,-.2))+box(40,84,40,8,Y)+box(34,92,52,12,BR)+star(60,44,10,4,5,W),
+knowledge:()=>box(20,82,80,18,R)+box(94,84,4,14,W)+box(28,64,70,18,B)+box(92,66,4,14,W)+box(24,46,72,18,G)+box(90,48,4,14,W)+fan(56,36,9,9,8,R)+ln(56,28,58,22,2,BR)+fan(63,24,4,2,4,G,-.5),
+
+accommodate:()=>box(16,88,6,16,BR)+box(98,88,6,16,BR)+box(14,40,12,52,BR)+box(22,70,82,18,W)+box(48,62,58,28,B)+fan(36,64,12,7,8,W)+fan(84,26,8,8,8,Y)+star(102,20,5,2,4,Y)+star(66,18,3,1,4,Y),
+conscientious:()=>{let o=box(26,18,62,90,BR)+box(32,28,50,74,W)+box(45,12,24,10,GR);for(let i=0;i<4;i++){const y=40+i*15;o+=box(38,y,8,8,'#dfe3ea')+ln(54,y+4,76,y+4,2.5,GR);if(i<3)o+=ln(38,y+3,42,y+8,2,G)+ln(42,y+8,48,y-1,2,G)}return o+box(98,30,8,56,Y)+P(SK,'98 86 106 86 102 98')+P(K,'100.5 93 103.5 93 102 98')+box(98,24,8,6,PK)},
+bureaucracy:()=>{let o='';for(let i=0;i<11;i++)o+=box(18+(i%3)*2,98-i*7,58,6,i%2?W:'#e6e0d2');return o+fan(98,48,7,7,8,R)+box(95,54,6,16,R)+box(84,70,28,8,BR)+box(84,78,28,4,K)+box(84,88,28,10,sh(R,.5))},
+millennium:()=>P(sh(SB,.2),'36 22 84 22 62 60 58 60')+P(SB,'58 60 62 60 84 98 36 98')+P(Y,'44 32 76 32 61 56 59 56')+P(sh(Y,-.1),'40 98 80 98 60 78')+ln(60,58,60,92,1.5,Y)+box(28,12,64,10,BR)+box(28,98,64,10,BR)+ln(33,22,33,98,3,BR)+ln(87,22,87,98,3,BR),
+mischievous:()=>face(Y)+fan(46,54,4,5,6,K)+ln(68,55,80,52,4,K)+ln(38,42,52,46,3,K)+P(K,'40 70 80 70 72 84 48 84')+fan(66,86,8,8,8,PK),
+pharaoh:()=>fan(92,26,12,12,10,O)+P(sh(Y,.3),'0 96 120 96 120 112 0 112')+P(sh(O,.2),'72 96 92 62 92 96')+P(sh(O,-.22),'92 62 112 96 92 96')+P(sh(O,.28),'14 96 50 32 50 96')+P(sh(O,-.12),'50 32 86 96 50 96'),
+questionnaire:()=>P(B,'40 80 28 106 60 88')+fan(60,54,44,38,14,B)+ln(48,42,55,33,7,W)+ln(55,33,67,32,7,W)+ln(67,32,74,40,7,W)+ln(74,40,71,50,7,W)+ln(71,50,62,57,7,W)+ln(62,57,62,66,7,W)+fan(62,77,4.5,4.5,6,W),
+silhouette:()=>fan(60,60,48,48,16,O)+fan(60,60,30,30,12,Y)+fan(60,46,13,15,10,K)+box(55,56,10,12,K)+P(K,'28 108 32 80 48 68 72 68 88 80 92 108'),
+liaison:()=>ring(44,60,24,14,8,B,14)+ring(76,60,24,14,8,O,14,PI/2,1.5*PI)+ring(76,60,24,14,8,O,14,-PI/2,PI/2),
+onomatopoeia:()=>star(60,60,54,30,12,R)+star(60,60,40,20,12,Y,-PI/2+.2)+star(60,60,16,8,8,W,-.3),
+entrepreneur:()=>ring(60,42,16,12,5,K,10,PI,2*PI)+box(16,42,88,58,BR)+box(16,62,88,8,sh(BR,-.25))+box(54,57,12,16,Y),
+hierarchy:()=>[[60,30,60,46],[32,46,88,46],[32,46,32,58],[88,46,88,58],[32,74,32,84],[20,84,44,84],[20,84,20,92],[44,84,44,92],[88,74,88,84],[76,84,100,84],[76,84,76,92],[100,84,100,92]].map(a=>ln(...a,3,GR)).join('')+box(46,12,28,18,R)+box(20,58,24,16,B)+box(76,58,24,16,B)+[12,36,68,92].map(x=>box(x,92,16,14,G)).join(''),
+reminiscence:()=>box(28,30,22,10,'#5c5f6b')+box(16,40,88,58,'#5c5f6b')+box(16,54,88,8,'#40434c')+fan(60,69,24,24,12,'#2b2d33')+fan(60,69,16,16,10,B)+fan(54,63,4,4,6,W)+box(84,44,14,8,Y)+box(86,32,10,8,R),
+connoisseur:()=>fan(56,98,46,10,14,'#d9e2ec')+ring(86,64,10,12,5,'#d8d0c2',8,-PI/2,PI/2)+P(sh(W,.05),'28 44 56 44 56 94 34 94')+P(sh(W,-.14),'56 44 84 44 78 94 56 94')+fan(56,44,28,6,12,BR)+ln(46,36,42,26,3,GR)+ln(42,26,48,16,3,GR)+ln(64,36,60,26,3,GR)+ln(60,26,66,16,3,GR),
+pneumonia:()=>fan(40,70,20,32,12,'#f07c86',.15)+fan(80,70,20,32,12,'#f07c86',-.15)+ln(60,14,60,48,8,'#e9a0a0')+ln(60,46,46,60,6,'#e9a0a0')+ln(60,46,74,60,6,'#e9a0a0'),
+rhinoceros:()=>P(sh(LG,.2),'0 100 120 100 120 114 0 114')+[34,48,72,86].map(x=>box(x,74,10,28,sh(RH,-.15))).join('')+ln(24,62,16,76,2.5,RH)+fan(60,66,38,22,14,RH)+P(RH,'86 54 90 42 95 56')+fan(98,70,16,13,10,RH,.3)+P(W,'104 62 116 40 111 66')+P(sh(W,-.1),'98 58 103 48 104 60')+fan(96,64,1.8,1.8,4,K),
+surveillance:()=>box(8,14,10,84,'#cfc6b0')+ln(18,44,40,50,5,GR)+P(K,'30 32 100 48 98 53 32 37')+P(sh(W,.05),'34 36 96 52 30 58')+P(sh(W,-.18),'96 52 90 74 30 58')+fan(94,63,8,11,8,K,.25)+fan(94,63,4,5,6,B)+fan(42,46,3,3,6,R),
+acquiesce:()=>fan(60,60,52,52,16,SB)+ln(34,14,34,108,5,BR)+P(W,'36 18 66 24 66 62 36 56')+P(sh(W,-.12),'66 24 96 18 96 56 66 62')+fan(34,12,4,4,6,Y),
+chrysanthemum:()=>{let o=ln(60,64,60,112,4,G)+fan(74,96,12,5,8,G,-.5)+fan(46,90,12,5,8,G,.5);const cx=60,cy=48;for(const[n,r,c,t]of[[18,38,'#f08c2e',0],[18,28,'#f9b54c',.17],[12,18,Y,0]])for(let i=0;i<n;i++){const a=t+i*2*PI/n;o+=P(sh(c,.15*Math.cos(a-LA)),[cx,cy,cx+r*.4*Math.cos(a-.13),cy+r*.4*Math.sin(a-.13),cx+r*Math.cos(a),cy+r*Math.sin(a),cx+r*.4*Math.cos(a+.13),cy+r*.4*Math.sin(a+.13)])}return o+fan(cx,cy,7,7,8,O)},
+sacrilegious:()=>fan(60,60,44,44,16,R)+box(30,52,60,16,W),
+
+appoggiatura:()=>{let o='';for(let i=0;i<5;i++)o+=ln(8,36+i*10,112,36+i*10,1.2,GR);return o+fan(44,80,9,6.5,8,PU,-.4)+ln(52,78,52,32,3,PU)+fan(80,70,9,6.5,8,PU,-.4)+ln(88,68,88,22,3,PU)+P(PU,'50.5 32 89.5 22 89.5 30 50.5 40')+fan(22,60,5,3.5,6,B,-.4)+ln(26.5,59,26.5,38,2,B)+ln(20,52,32,44,1.6,B)},
+autochthonous:()=>ln(60,84,60,46,4,G)+fan(45,46,16,7,8,LG,.5)+fan(75,38,16,7,8,G,-.5)+P(sh(BR,.1),'8 100 30 84 60 80 90 84 112 100')+box(8,100,104,12,sh(BR,-.15))+fan(30,98,3,2,5,GR)+fan(86,104,3,2,5,GR)+fan(62,106,2,1.5,5,GR),
+succedaneum:()=>ln(20,44,84,44,9,B)+P(B,'84 31 104 44 84 57')+ln(100,78,36,78,9,O)+P(O,'36 65 16 78 36 91'),
+prospicience:()=>star(20,20,5,1.8,4,Y)+star(44,12,3,1,4,Y)+star(104,16,4,1.4,4,Y)+star(70,14,3,1,4,Y)+ln(60,70,40,108,3,BR)+ln(60,70,80,108,3,BR)+ln(60,70,60,108,3,BR)+P(sh(B,.15),'27 80 86.6 30.8 92 38 30 84')+P(sh(B,-.15),'30 84 92 38 97.4 45.2 33 88')+fan(92,38,4,9,8,SB,-.64)+fan(60,62,5,5,6,K),
+guerdon:()=>P(R,'40 10 56 10 66 56 52 60')+P(B,'80 10 64 10 54 56 68 60')+fan(60,78,26,26,12,Y)+fan(60,78,18,18,10,sh(Y,-.15))+star(60,78,12,5,5,sh(Y,.4)),
+scherenschnitte:()=>P(sh('#c7ccd3',.15),'56 62 102 12 110 18 62 66')+P(sh('#c7ccd3',-.12),'64 62 18 12 10 18 58 66')+ln(58,64,46,78,6,R)+ln(62,64,74,78,6,R)+ring(40,88,14,12,6,R)+ring(80,88,14,12,6,R)+fan(60,63,4,4,6,K),
+feuilleton:()=>{let o=box(18,18,84,88,W)+box(26,26,68,10,K)+box(26,44,30,26,SB)+P(G,'26 70 38 54 50 70')+fan(48,50,4,4,6,Y);for(let i=0;i<5;i++)o+=ln(62,47+i*5.5,94,47+i*5.5,2.2,GR);for(let i=0;i<4;i++)o+=ln(26,80+i*6,94,80+i*6,2.2,GR);return o},
+koinonia:()=>fan(32,112,18,28,10,B)+fan(32,64,11,12,8,SK)+fan(32,56,11,6,6,BR)+fan(88,112,18,28,10,G)+fan(88,64,11,12,8,SK)+fan(88,56,11,6,6,K)+fan(60,120,20,32,10,O)+fan(60,72,12,13,8,SK)+fan(60,63,12,6,6,'#5a3825')+fan(56,72,1.5,1.5,4,K)+fan(64,72,1.5,1.5,4,K),
+cymotrichous:()=>{let o=fan(60,62,40,44,14,'#7a4a2b');for(const d of[150,170,190,210,230,250,270,290,310,330,350,10,30])o+=fan(60+40*Math.cos(d*PI/180),62+42*Math.sin(d*PI/180),10,9,7,'#7a4a2b');return o+fan(60,66,24,28,12,SK)+fan(47,40,11,8,8,'#7a4a2b')+fan(60,36,11,8,8,'#7a4a2b')+fan(73,40,11,8,8,'#7a4a2b')+fan(51,64,2.5,3,6,K)+fan(69,64,2.5,3,6,K)+P(R,'52 78 68 78 60 84')},
+eudaemonic:()=>{let o='';for(let i=0;i<12;i++){const a=i*PI/6;o+=P(i%2?Y:O,[60+30*Math.cos(a-.2),60+30*Math.sin(a-.2),60+54*Math.cos(a),60+54*Math.sin(a),60+30*Math.cos(a+.2),60+30*Math.sin(a+.2)])}return o+fan(60,60,32,32,14,Y)+ln(46,56,50,51,3,K)+ln(50,51,54,56,3,K)+ln(66,56,70,51,3,K)+ln(70,51,74,56,3,K)+P(K,'46 66 74 66 68 76 52 76')+fan(42,66,4,3,6,PK)+fan(78,66,4,3,6,PK)},
+chiaroscurist:()=>fan(58,64,48,36,16,'#d9a066',-.2)+fan(80,84,7,6,8,sh('#d9a066',-.4))+fan(34,52,8,7,8,R)+fan(52,40,8,7,8,Y)+fan(74,42,8,7,8,B)+fan(28,74,8,7,8,G)+fan(48,86,8,6,8,K)+ln(72,58,112,14,4,BR)+ln(72,58,64,66,7,PU),
+smaragdine:()=>P(sh(GM,.4),'44 30 76 30 68 44 52 44')+P(sh(GM,.2),'30 44 44 30 52 44')+P(sh(GM,0),'90 44 76 30 68 44')+P(sh(GM,.1),'30 44 52 44 60 98')+P(sh(GM,-.12),'52 44 68 44 60 98')+P(sh(GM,-.32),'68 44 90 44 60 98')+star(94,24,8,2.4,4,Y)+star(24,84,5,1.6,4,Y),
+xanthosis:()=>P(sh(Y,-.08),'92 48 104 46 94 58')+P(sh(Y,.1),'24 70 12 78 24 80')+fan(58,64,38,28,14,Y,-.3)+fan(46,58,7,3,6,sh(Y,.6),-.3)+ln(80,42,84,32,2,BR)+fan(92,28,12,5,8,G,-.5),
+nunatak:()=>fan(60,60,56,56,16,SB)+P(sh(GR,.15),'20 92 56 22 56 92')+P(sh(GR,-.2),'56 22 96 92 56 92')+P(W,'47 40 56 22 65 40 58 35 53 42')+P(sh(SB,.55),'0 84 30 78 60 86 92 76 120 84 120 120 0 120')+P(sh(SB,.3),'0 98 40 92 80 100 120 94 120 120 0 120'),
+stichomythia:()=>fan(42,54,24,30,12,Y,.25)+P(K,'30 44 40 44 36 51')+P(K,'46 46 56 48 50 54')+P(K,'30 64 56 69 51 78 37 75')+fan(80,68,24,30,12,B,-.25)+P(K,'67 60 77 58 73 66')+P(K,'83 58 93 60 87 66')+P(K,'68 88 75 79 86 79 92 88 82 84 76 84'),
+staphylococci:()=>[[44,40],[64,36],[84,44],[34,58],[54,56],[74,56],[92,62],[44,76],[64,74],[82,80],[54,92],[72,94]].map((p,i)=>fan(p[0],p[1],11,11,10,i%2?PU:'#b48ee0')).join(''),
+vivisepulture:()=>P(sh(LG,.1),'0 104 120 104 120 116 0 116')+P(sh(BR,.12),'48 12 60 12 60 104 46 104 36 36')+P(sh(BR,-.15),'60 12 72 12 84 36 74 104 60 104')+ln(37,38,83,38,1.6,sh(BR,-.45))+P(sh(BR,-.3),'52 22 68 22 72 34 48 34'),
+sesquipedalian:()=>{let o=P(B,'40 36 32 48 52 37')+fan(60,24,48,14,14,B);for(let i=0;i<7;i++)o+=fan(28+i*10.5,24,2.6,2.6,5,W);o+=box(8,58,104,26,Y);for(let i=0;i<=20;i++){const x=12+i*4.8;o+=ln(x,58,x,58+(i%5?7:13),1.4,K)}return o},
+triskaidekaphobia:()=>face('#bcd4ff')+fan(46,54,9,10,8,W)+fan(74,54,9,10,8,W)+fan(46,56,3,3,6,K)+fan(74,56,3,3,6,K)+ln(36,38,50,42,3,K)+ln(70,42,84,38,3,K)+fan(60,82,9,11,8,K)+fan(22,76,9,13,8,SK)+fan(98,76,9,13,8,SK)+P(B,'94 24 88 36 100 36')+fan(94,38,6,6,6,B),
+floccinaucinihilipilification:()=>{let o='';const d=[.576,-.818],nl=[-.818,-.576];for(let i=0;i<11;i++){const t=.12+i*.075,p=[30+62*t,104-88*t],w=24*Math.sin(PI*Math.min(1,t*1.05)),c=i%2?PK:sh(PK,.25);o+=P(c,[...p,p[0]+d[0]*9,p[1]+d[1]*9,p[0]+nl[0]*w+d[0]*14,p[1]+nl[1]*w+d[1]*14])+P(sh(c,-.15),[...p,p[0]+d[0]*9,p[1]+d[1]*9,p[0]-nl[0]*w+d[0]*14,p[1]-nl[1]*w+d[1]*14])}return o+ln(26,110,94,14,2.5,BR)}
+};
+
+const L=[
+["Intermediate",[
+["necessary","Something you really need; you can't do without it.","Water is ~ for every living thing."],
+["rhythm","A beat that repeats in a pattern, like in music or a heartbeat.","We clapped to the ~ of the kompang at the wedding."],
+["conscience","The little voice inside you that tells you what is right or wrong.","My ~ told me to return the extra change to the cashier."],
+["embarrass","To make someone feel shy or silly in front of others.","Please don't ~ me by singing loudly in the mall!"],
+["occasion","A special event, or a particular time when something happens.","Hari Raya is a happy ~ for the whole family."],
+["privilege","A special right or advantage that not everyone has.","Being class monitor is a ~ and a responsibility."],
+["restaurant","A place where you pay to sit down and eat a meal.","We had nasi lemak at a ~ near the school."],
+["calendar","A chart showing all the days, weeks and months of a year.","I marked my exam date on the ~."],
+["definitely","For sure; without any doubt.","I will ~ finish my homework before dinner."],
+["beginning","The start or first part of something.","The ~ of the movie was very exciting."],
+["February","The second month of the year, and the shortest one.","My birthday is on 14 ~."],
+["Wednesday","The day after Tuesday, in the middle of the school week.","We have PE class every ~."],
+["government","The group of people who lead a country and make its rules.","The ~ built a new hospital in our town."],
+["environment","The natural world around us: air, water, land, plants and animals.","Recycling plastic helps protect the ~."],
+["guarantee","A firm promise that something will happen or will work.","The phone comes with a one-year ~."],
+["lightning","The bright flash of light in the sky during a storm.","We saw ~ and then heard loud thunder."],
+["vacuum","An empty space with no air at all; also a machine that sucks up dust.","Outer space is almost a perfect ~."],
+["schedule","A plan that shows what will happen and when.","My class ~ says Maths is at 8 a.m."],
+["achieve","To succeed in doing something after working hard.","She studied every day to ~ straight A's."],
+["knowledge","Everything you know and have learned.","Reading books gives you a lot of ~."]]],
+["Hard",[
+["accommodate","To give someone a place to stay, or to make room for them.","The hotel can ~ 200 guests."],
+["conscientious","Careful and hardworking; always doing things properly.","A ~ student checks her work before handing it in."],
+["bureaucracy","A system with lots of official rules, forms and steps.","Renewing a passport can involve a lot of ~."],
+["millennium","A period of one thousand years.","The year 2000 marked the start of a new ~."],
+["mischievous","Playfully naughty; likes to cause small trouble for fun.","The ~ cat knocked my pencil off the table."],
+["pharaoh","A king of ancient Egypt.","The ~ was buried inside a huge pyramid."],
+["questionnaire","A list of questions that people answer to give information.","We filled in a ~ about the school canteen."],
+["silhouette","A dark shape or outline seen against a bright background.","At sunset we saw the ~ of a coconut tree."],
+["liaison","A person or link that helps two groups talk to each other.","The teacher acts as a ~ between parents and the school."],
+["onomatopoeia","A word that sounds like the noise it describes, like buzz or bang.","\"Sizzle\" is an example of ~ because it sounds like food frying."],
+["entrepreneur","A person who starts and runs their own business.","The young ~ opened a bubble tea shop."],
+["hierarchy","A ranking of people or things from top to bottom.","In the school ~, the principal is at the top."],
+["reminiscence","Remembering and talking about happy times from the past.","Grandpa's ~ about his kampung days made us laugh."],
+["connoisseur","An expert who knows a lot about good food, drinks or art.","My uncle is a coffee ~ who can taste the difference in beans."],
+["pneumonia","An illness that infects the lungs and makes breathing hard.","He stayed in hospital for a week with ~."],
+["rhinoceros","A large, thick-skinned animal with one or two horns on its nose.","We saw a ~ at Zoo Negara."],
+["surveillance","Watching a place or person closely, often with cameras.","The shop uses ~ cameras to stop thieves."],
+["acquiesce","To agree to something quietly, without arguing.","Dad didn't like the plan, but he decided to ~."],
+["chrysanthemum","A colourful flower with many layers of thin petals.","We bought yellow ~ plants for Chinese New Year."],
+["sacrilegious","Showing great disrespect to something holy or sacred.","Spray-painting graffiti on a place of worship is ~."]]],
+["Extreme",[
+["appoggiatura","A short extra note played just before the main note in music.","The pianist added an ~ to make the melody sound sweeter."],
+["autochthonous","Native; first coming from a place, not brought from somewhere else.","The rafflesia flower is ~ to the rainforests of Southeast Asia."],
+["succedaneum","Something used in place of another thing; a substitute.","Margarine can be a ~ for butter in this cake."],
+["prospicience","Looking ahead and planning for the future.","Saving money for university shows ~."],
+["guerdon","A reward for something you have done.","The gold medal was her ~ for winning the race."],
+["scherenschnitte","The art of cutting paper into detailed designs.","We used ~ to make paper snowflakes and lanterns."],
+["feuilleton","A part of a newspaper with stories, reviews or light reading.","Mum likes reading the ~ for its short stories."],
+["koinonia","A feeling of close friendship and togetherness in a group.","The camp built a strong ~ among the scouts."],
+["cymotrichous","Having wavy hair.","My cousin is ~; her hair falls in soft waves."],
+["eudaemonic","Bringing true, lasting happiness and well-being.","Helping others gives a ~ kind of joy."],
+["chiaroscurist","An artist who uses strong light and dark shading.","The ~ made the face look 3D with deep shadows."],
+["smaragdine","Bright emerald green in colour.","The paddy fields looked ~ after the rain."],
+["xanthosis","A yellowish colouring of the skin.","Eating far too many carrots can cause mild ~."],
+["nunatak","A rocky mountain peak sticking out above a sheet of ice.","Explorers in Antarctica climbed a ~ to look around."],
+["stichomythia","Fast back-and-forth dialogue in a play, one line each.","The two actors argued in quick ~."],
+["staphylococci","Tiny round germs that grow in clusters, like bunches of grapes.","Washing your hands helps stop ~ from spreading."],
+["vivisepulture","Burying someone while they are still alive.","In the old legend, the villain's punishment was ~."],
+["sesquipedalian","Using very long words, or describing a very long word.","The professor's ~ speech confused the students."],
+["triskaidekaphobia","Fear of the number 13.","Because of ~, some buildings skip the 13th floor."],
+["floccinaucinihilipilification","Treating something as worthless or not important.","His ~ of homework got him into trouble."]]]
+];
+const PALE=['#ffe9a8','#d7ecff','#ffd9de','#dff3d8','#efe2ff','#ffe2c8'];
+const $=id=>document.getElementById(id);
+let lv=0,i=0,order=[],shown=false,pic=false;
+const cur=()=>L[lv][1][order[i]];
+function setLevel(n){lv=n;order=L[n][1].map((_,k)=>k);i=0;[0,1,2].forEach(k=>$('l'+k).setAttribute('aria-pressed',k===n));
+  $('sidet').textContent=L[n][0]+' words';
+  $('list').innerHTML=L[n][1].map(([w],k)=>`<li><button data-k="${k}"><b>${k+1}.</b><span>${w}</span></button></li>`).join('');render()}
+const menu=v=>{$('side').classList.toggle('open',v);$('scrim').classList.toggle('open',v);if(v){const c=$('list').querySelector('.cur');c&&c.focus()}};
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;i=+b.dataset.k;render();menu(false)});
+$('menu').onclick=()=>menu(true);$('close').onclick=()=>menu(false);$('scrim').onclick=()=>menu(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+function setPic(v){pic=v;$('pic').parentNode.classList.toggle('on',v);$('pbtn').textContent=v?'Hide picture':'Show picture'}
+function render(){try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.snd button').forEach(b=>b.classList.remove('on'));const [w,m]=cur();shown=false;setPic(false);
+  $('cnt').textContent=(i+1)+' / '+order.length;$('lvname').textContent=L[lv][0];
+  let art='';try{art=A[w]()}catch(e){art=''}
+  $('pic').innerHTML=`<g filter="url(#cr)">${fan(60,60,56,56,18,PALE[order[i]%6])}${art}</g>`;
+  $('mean').textContent=m;ex(false);
+  const W=$('word');W.className='word hid';W.innerHTML=[...w].map(()=>'<span>?</span>').join('');
+  $('big').textContent='';$('rev').textContent='Show spelling';
+  [...$('list').querySelectorAll('button')].forEach((b,k)=>{b.classList.toggle('cur',k===i);if(k===i)b.scrollIntoView({block:'nearest'})})}
+function reveal(){const w=cur()[0];shown=!shown;const W=$('word');
+  if(shown){W.className='word';W.innerHTML=[...w].map((c,k)=>`<span style="animation-delay:${k*55}ms">${c}</span>`).join('');$('big').textContent=w;$('rev').textContent='Hide spelling';ex(true)}
+  else{W.className='word hid';W.innerHTML=[...w].map(()=>'<span>?</span>').join('');$('big').textContent='';$('rev').textContent='Show spelling';ex(false)}}
+function ex(v){const [w,,s]=cur();$('ex').innerHTML=s.replace('~',v?`<mark>${w}</mark>`:'<u>'+'_'.repeat(Math.min(w.length,10))+'</u>')}
+let voice=null,VS=[];
+const FEM=/samantha|karen|moira|tessa|serena|kate|stephanie|martha|catherine|fiona|victoria|allison|ava|susan|zoe|aria|jenny|sonia|libby|maisie|michelle|emma|ana|natasha|clara|female|zira|hazel|susan|joanna|amy|salli|kimberly/i;
+const MALE=/daniel|arthur|fred|alex\b|aaron|gordon|rishi|oliver|guy|ryan|thomas|george|david|mark|james|william|eric|tom\b|lee\b|male(?!.*female)/i;
+const score=v=>(/natural|neural|online|enhanced|premium/i.test(v.name)?100:0)+(FEM.test(v.name)?60:0)-(MALE.test(v.name)?120:0)+(/en-GB/i.test(v.lang)?20:/en-US/i.test(v.lang)?15:/en-(AU|IE|NZ)/i.test(v.lang)?10:0)+(/google/i.test(v.name)?5:0);
+const pickVoice=()=>{try{VS=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang)).sort((a,b)=>score(b)-score(a));if(!VS.length)return;
+  let saved=null;try{saved=localStorage.getItem('sbVoice')}catch(e){}
+  voice=VS.find(v=>v.name===saved)||VS[0];
+  $('vsel').innerHTML=VS.map((v,k)=>`<option value="${k}">${v.name.replace(/[<>&"]/g,'')} (${v.lang})</option>`).join('');
+  $('vsel').value=VS.indexOf(voice);$('vrow').hidden=false}catch(e){}};
+$('vsel').onchange=()=>{voice=VS[+$('vsel').value];try{localStorage.setItem('sbVoice',voice.name)}catch(e){}speak('Hello! Let\'s spell.',.9,$('sw'))};
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;setTimeout(pickVoice,800)}else{$('snd').hidden=true}
+function speak(t,rate,btn){try{speechSynthesis.cancel();document.querySelectorAll('.snd button').forEach(b=>b.classList.remove('on'));const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.lang=voice?voice.lang:'en-GB';u.rate=rate;u.pitch=1.08;u.onend=u.onerror=()=>btn.classList.remove('on');btn.classList.add('on');speechSynthesis.speak(u)}catch(e){$('snd').hidden=true}}
+$('sw').onclick=()=>speak(cur()[0],.82,$('sw'));
+$('ss').onclick=()=>{const [w,,s]=cur();speak(s.replace('~',w).replace(/"/g,''),.95,$('ss'))};
+function go(d){i=(i+d+order.length)%order.length;render()}
+$('l0').onclick=()=>setLevel(0);$('l1').onclick=()=>setLevel(1);$('l2').onclick=()=>setLevel(2);
+$('pbtn').onclick=()=>setPic(!pic);$('cover').onclick=()=>setPic(true);$('rev').onclick=reveal;$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+document.addEventListener('keydown',e=>{if($('side').classList.contains('open')||(e.key===' '&&e.target.closest('button')))return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);if(e.key===' '){e.preventDefault();reveal()}if(e.key==='p')setPic(!pic)});
+setLevel(0);
+}
+</script>
+</body>
+</html>
