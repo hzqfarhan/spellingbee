@@ -7,7 +7,7 @@ simple meanings, real-life example sentences and read-aloud audio.
 - Next.js 15 (App Router) + TypeScript, deployable on Vercel
 - The game itself is `public/spelling-bee.html` (plain HTML/CSS/JS, SVG illustrations, Web Speech API audio)
 - `next.config.ts` rewrites `/` to `/spelling-bee.html`
-
+ww
 ## Run locally
 ```bash
 npm install
